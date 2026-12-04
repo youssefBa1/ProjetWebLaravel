@@ -72,6 +72,74 @@
 - La branche stable Fortify exposée par Packagist ne déclarait pas encore Illuminate 13 dans cet environnement. La branche officielle `1.x` est installée comme `laravel/fortify 1.x-dev` via une archive GitHub déclarée dans `composer.json`; Spatie reste en version stable `7.4.0`.
 - Les fonctionnalités 2FA et passkeys générées facultativement par `fortify:install` ont été retirées car elles ne font pas partie du périmètre Phases 3-4.
 
+## Phase 5 - Médias externes (2026-12-04)
+- `TmdbService` et `MusicBrainzService` ajoutés avec HTTP Laravel, cache, timeouts et erreurs gracieuses.
+- Découverte films/séries TMDB, albums MusicBrainz par release-group, couvertures Cover Art Archive, recherche multi-type et détails Blade.
+- Normalisation sans confondre notes externes et notes communautaires; métadonnées manquantes et dates partielles conservées sans invention.
+- Tests `Http::fake()` couvrant succès, erreurs, credentials absents, normalisation et unicité locale.
+- Le compte administrateur de démonstration reste limité à `local`/`testing`; les credentials API sont lus depuis `.env`.
+
+### Validation Phase 5
+| Check | Result |
+|---|---|
+| `php artisan route:list` | Routes médias nommées présentes |
+| `php artisan test` | 20 tests passés, 69 assertions |
+| `npm run build` | Succès, Vite 8.4.1 |
+| `pint --test` | Succès |
+
+### Écarts
+- Fortify reste `1.x-dev`: aucune release stable affichée par Composer ne déclare encore Illuminate 13 dans cet environnement.
+- Aucun smoke test TMDB réel n'est déclaré sans credential valide explicite.
+- Un appel réel a été tenté avec la configuration locale et a renvoyé zéro résultat; il est donc considéré comme non validé (credential ou fournisseur à vérifier), tandis que les tests mockés restent la validation reproductible.
+
+### Correction navigation et vues médias
+- Correction de la vue `resources/views/media/show.blade.php` : les directives Blade inline imbriquées provoquaient un `ParseError` sur les pages de détail. Les conditions sont maintenant écrites en blocs explicites.
+- Ajout de Films, Séries, Albums et Recherche dans `resources/views/partials/navbar.blade.php`, avec état actif et accès invité.
+- Ajout des mêmes liens de découverte dans `resources/views/home.blade.php`.
+- Tests de régression ajoutés pour la navigation publique et le rendu HTTP 200 des détails film, série et album avec `Http::fake()`.
+- `php artisan view:clear` exécuté avant la suite complète.
+
+### Validation de la correction
+| Check | Result |
+|---|---|
+| `php artisan test` | 24 tests passés, 83 assertions |
+| `php artisan view:clear` | Succès |
+| `pint --test` | Succès |
+
+### Correction MusicBrainz
+- Cause racine : la recherche envoyait `type=album` comme paramètre séparé, alors que la recherche MusicBrainz doit utiliser la syntaxe Lucene dans `query`. Les erreurs fournisseur étaient également transformées en `[]` puis mises en cache, ce qui prolongeait un échec temporaire.
+- Recherche corrigée avec `releasegroup:"terme"`, filtrage défensif sur `primary-type=Album`, cache versionné et journalisation du statut/corps tronqué sans credential.
+- Les erreurs HTTP 429/5xx sont journalisées et retentées une fois après une seconde; les exceptions réseau sont journalisées sans exposer de secrets.
+- Validation live Laravel réussie : recherche `Abbey Road` = 17 résultats; détail réel = `Abbey's Road`; Cover Art Archive = URL `front-500` disponible.
+
+### Correction finale albums et recherche
+- Cause complémentaire : `/albums` envoyait volontairement une liste vide sans terme de recherche, et le formulaire ne marquait jamais l'option courante `selected`.
+- La découverte utilise maintenant la query MusicBrainz `primarytype:album`; une recherche utilisateur utilise `releasegroup:<premier terme> AND primarytype:album`, conforme à la query live validée.
+- Le contrôleur transmet toujours `type=album` et la vue Blade conserve ce type dans la liste déroulante après soumission.
+- Tests de régression ajoutés pour `/albums`, la recherche `Abbey Road`, le contenu album rendu et la sélection persistante.
+- Vérification HTTP réelle sur `http://127.0.0.1:8000` : `/albums` affiche des albums réels et `/media/search?q=Abbey%20Road&type=album` affiche des résultats Abbey avec l'option Albums sélectionnée.
+
+### Validation HTTP réelle
+| URL | Résultat |
+|---|---|
+| `/albums` | HTTP 200, albums MusicBrainz affichés |
+| `/media/search?q=Abbey%20Road&type=album` | HTTP 200, résultats Abbey affichés, `album` sélectionné |
+
+### Qualité MusicBrainz avant clôture Phase 5
+- Recherche album améliorée avec champs `artist` et `releasegroup`, regroupement Lucene, échappement, filtre local de pertinence et priorité aux correspondances exactes.
+- Cartes album enrichies avec artistes et miniatures Cover Art Archive `front-250` lazy-loaded; fallback conservé si l'image est absente.
+- Détails enrichis avec artistes, genres, tags et tracklist quand le release fournit les médias; couvertures carrées `front-500`.
+- Validation HTTP réelle : Michael Jackson, The Beatles, Radiohead, Thriller, Abbey Road et OK Computer retournent des résultats avec artistes; Thriller commence par un album intitulé Thriller après le classement exact.
+- Validation détail réelle Abbey Road/The Beatles : HTTP 200, artiste, couverture, genres et section titres présents.
+
+### Validation qualité
+| Check | Result |
+|---|---|
+| `php artisan test` | 29 tests passés, 101 assertions |
+| `pint --test` | Succès |
+| Cartes albums live | URLs Cover Art Archive `front-250` présentes |
+| Détail album live | Métadonnées et couverture rendues |
+
 ## Next
 - Phase 2 onwards: follow ChatGPT's plan. External API credentials (TMDB) are needed in Phase 7.
 

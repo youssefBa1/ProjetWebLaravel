@@ -80,6 +80,22 @@ $cart->items()->with('product')->get();
 App\Models\Order::with('items.product')->first();
 ```
 
+## Phase 5 : consommation des médias externes
+
+La Phase 5 étend le MVC du cours : une route nommée appelle `MediaController`, qui délègue à `TmdbService` ou `MusicBrainzService`; le service envoie une requête HTTP JSON, normalise la réponse et la vue Blade l'affiche. Les fichiers sont dans `app/Services/`, `app/Http/Controllers/MediaController.php`, `app/Http/Requests/SearchMediaRequest.php` et `resources/views/media/`.
+
+TMDB v3 fournit la découverte et les détails films/séries via `/discover/movie`, `/discover/tv`, `/search/movie`, `/search/tv`, `/search/multi`, `/movie/{id}` et `/tv/{id}`. MusicBrainz fournit la recherche d'albums par `/ws/2/release-group` puis le lookup d'un release-group; Cover Art Archive fournit `/release-group/{mbid}/front-500`. Les services lisent `.env`, appliquent timeout, cache et gestion d'erreur; MusicBrainz reçoit un User-Agent identifiable et ses appels restent limités conformément à sa règle d'une requête par seconde.
+
+Les réponses deviennent un tableau commun `api_source`, `type`, `external_id`, `title`, `description`, `image_url` et `release_date`. Les votes TMDB restent dans `external_rating` et ne sont pas les futures notes CultPeak. Une image ou une description manquante reste `null`; une date partielle n'est pas complétée artificiellement. La consultation ne persiste pas automatiquement un média : une future review ou un produit pourra utiliser `Media::updateOrCreate` avec l'unicité `(api_source, type, external_id)`.
+
+`tests/Feature/MediaIntegrationTest.php` utilise `Http::fake()` et `Http::preventStrayRequests()` pour tester succès, normalisation, erreurs, credentials absents, images/dates manquantes et idempotence de la persistance. Les tests sont mockés; aucun smoke test réel n'est déclaré sans credential disponible. Références : [TMDB](https://developer.themoviedb.org/docs), [MusicBrainz](https://musicbrainz.org/doc/MusicBrainz_API) et [Cover Art Archive](https://musicbrainz.org/doc/Cover_Art_Archive/API). Cette consommation d'API est une extension au-delà du cours.
+
+### Qualité de la recherche album
+
+La recherche MusicBrainz construit une requête Lucene groupée : les mots sont recherchés dans les champs `artist` et `releasegroup`, avec `primarytype:album`. Les guillemets et antislashs sont échappés. Le résultat est ensuite filtré localement pour conserver les albums dont le titre ou les artistes contiennent réellement les termes saisis, puis classé par correspondance exacte avant le score fournisseur. Le `release-group` reste l'identifiant utilisé, donc les éditions ne sont pas dupliquées.
+
+Les cartes utilisent directement l'URL Cover Art Archive `release-group/{mbid}/front-250` avec `loading="lazy"`; elles ne font aucun appel MusicBrainz supplémentaire. Une erreur d'image révèle le fallback. Le détail utilise `front-500`, affiche les crédits artistes, date, genres, tags et la tracklist lorsque le release fournit `media.tracks`. Les champs absents restent absents.
+
 ## Questions probables du professeur
 
 **Pourquoi une nouvelle migration pour `is_banned` ?** Parce qu'une migration déjà exécutée ne se modifie pas : on ajoute une nouvelle page à l'historique.

@@ -35,4 +35,22 @@ return [
         ],
     ],
 
+    'tmdb' => [
+        'base_url' => env('TMDB_BASE_URL', 'https://api.themoviedb.org/3'),
+        'api_key' => env('TMDB_API_KEY'),
+        'read_access_token' => env('TMDB_READ_ACCESS_TOKEN'),
+        'language' => env('TMDB_LANGUAGE', 'fr-FR'),
+        'cache_ttl' => (int) env('TMDB_CACHE_TTL', 300),
+    ],
+
+    'musicbrainz' => [
+        'base_url' => env('MUSICBRAINZ_BASE_URL', 'https://musicbrainz.org/ws/2'),
+        'user_agent' => env('MUSICBRAINZ_USER_AGENT', 'CultPeak/1.0 (contact@example.com)'),
+        'cache_ttl' => (int) env('MUSICBRAINZ_CACHE_TTL', 900),
+    ],
+
+    'cover_art_archive' => [
+        'base_url' => env('COVER_ART_ARCHIVE_BASE_URL', 'https://coverartarchive.org'),
+    ],
+
 ];

@@ -9,6 +9,10 @@
            class="{{ request()->routeIs('page.home') ? 'font-semibold text-amber-700' : 'text-stone-600' }}">
             Accueil
         </a>
+        <a href="{{ route('media.movie.index') }}" class="{{ request()->routeIs('media.movie.index') || (request()->routeIs('media.show') && request('type') === 'movie') ? 'font-semibold text-amber-700' : 'text-stone-600' }}">Films</a>
+        <a href="{{ route('media.tv.index') }}" class="{{ request()->routeIs('media.tv.index') || (request()->routeIs('media.show') && request('type') === 'tv_show') ? 'font-semibold text-amber-700' : 'text-stone-600' }}">Séries</a>
+        <a href="{{ route('media.album.index') }}" class="{{ request()->routeIs('media.album.index') || (request()->routeIs('media.show') && request('type') === 'album') ? 'font-semibold text-amber-700' : 'text-stone-600' }}">Albums</a>
+        <a href="{{ route('media.search') }}" class="{{ request()->routeIs('media.search') ? 'font-semibold text-amber-700' : 'text-stone-600' }}">Recherche</a>
         @auth
             <a href="{{ route('account.edit') }}" class="text-stone-600">Mon compte</a>
             @can('admin.access')
