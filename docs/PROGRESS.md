@@ -26,9 +26,33 @@
 | `php artisan test` | 2 passed, 2 assertions |
 | HTTP | `/` → 200, built assets loaded; unknown URL → 404 |
 
+## Phase 2 - Database and Eloquent ✅ (2026-12-04)
+- Dix tables métier implémentées : extension de `users` avec `is_banned`, `media`, `reviews`, `review_likes`, `review_reports`, `products`, `carts`, `cart_items`, `orders` et `order_items`.
+- Contraintes uniques, clés étrangères, cascades, restrictions de suppression et `reviews.deleted_at` conformes aux documents approuvés.
+- Dix modèles et factories Eloquent ajoutés avec `#[Fillable]`, relations typées, pivot `ReviewLike`, casts et `SoftDeletes`.
+- `DemoDataSeeder` local et reproductible ajouté, sans appels réseau.
+- Tests MySQL isolés configurés sur `cultpeak_test` et couvrant relations, contraintes, doublons, soft delete, historique de modération, cascades et restriction produit commandé.
+- Dépendance de build vers Bunny Fonts supprimée ; les polices système sont utilisées temporairement.
+- Guide français ajouté dans `docs/BACKEND_GUIDE.md`.
+
+### Validation Phase 2 (actual results)
+| Check | Result |
+|---|---|
+| `php artisan migrate` | Succès sur `cultpeak` ; 10 migrations Phase 2 exécutées |
+| `php artisan migrate:status` | Toutes les migrations en état `Ran` |
+| `php artisan db:show` | MySQL 8.4.13, base `cultpeak` |
+| `cultpeak_test` verification | Base explicitement vérifiée avant `migrate:fresh --seed` |
+| `php artisan migrate:fresh --seed` | Succès sur `cultpeak_test`, données de démonstration créées |
+| `php artisan test` | 7 tests passés, 14 assertions |
+
+### Notes et écarts
+- Le pivot `review_likes` possède seulement `created_at`. Laravel tente normalement d'écrire `updated_at` sur un pivot personnalisé ; `ReviewLike::updateTimestamps()` est donc limité à `created_at`, sans ajouter de colonne non approuvée.
+- Les suppressions physiques de reviews signalées sont bloquées par la FK `review_reports.review_id`; la suppression métier normale reste logique.
+- Aucun contrôleur, authentification, autorisation, API externe ou interface métier n'a été ajouté.
+
 ## Next
 - Phase 2 onwards: follow ChatGPT's plan. External API credentials (TMDB) are needed in Phase 7.
 
 ## Open items
 - Commit the documentation and the specification after validation. Commit the course PDFs only if sharing is permitted.
-- Testing strategy for database tests (`pdo_sqlite` vs a MySQL test database).
+- La stratégie de test MySQL est maintenant fixée sur `cultpeak_test` dans `phpunit.xml`.
