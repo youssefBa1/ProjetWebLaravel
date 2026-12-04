@@ -1,0 +1,5 @@
+@extends('layouts.app')
+@section('title', 'Produits')
+@section('content')
+<div class="space-y-6"><div class="flex items-center justify-between"><h1 class="text-3xl font-semibold">Produits</h1><a class="rounded bg-slate-900 px-4 py-2 text-white" href="{{ route('admin.products.create') }}">Nouveau produit</a></div>@foreach($products as $product)<article class="flex flex-wrap items-center justify-between gap-3 rounded border bg-white p-4"><div><strong>{{ $product->name }}</strong><p class="text-sm text-stone-600">{{ $product->media->title }} · {{ strtoupper($product->format) }} · {{ number_format($product->price,2,',',' ') }} € · stock {{ $product->stock }}</p></div><div class="flex gap-2"><a class="rounded border px-3 py-1" href="{{ route('admin.products.edit',$product) }}">Modifier</a><form method="POST" action="{{ route('admin.products.destroy',$product) }}">@csrf @method('DELETE')<button class="rounded border px-3 py-1 text-red-700">Supprimer</button></form></div></article>@endforeach{{ $products->links() }}</div>
+@endsection

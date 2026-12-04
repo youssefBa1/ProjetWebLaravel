@@ -152,8 +152,19 @@
 |---|---|
 | `php artisan test --filter=CommunityModerationTest` | 4 tests passés, 24 assertions |
 
-## Next
-- Phase 2 onwards: follow ChatGPT's plan. External API credentials (TMDB) are needed in Phase 7.
+### Phase 8 : boutique, panier et checkout
+- Migration ajoutée pour autoriser `media.release_date = null` sans modifier une migration déjà exécutée.
+- Catalogue public de vinyles et Blu-ray, détails produit et ajout au panier.
+- Panier propriétaire avec mise à jour, suppression, stock maximal et total calculé côté serveur.
+- Checkout transactionnel avec `lockForUpdate()`, prix d'achat historiques, décrément du stock et vidage du panier.
+- CRUD admin des produits avec permission `manage-products`, validation du format selon le type de média et protection des produits commandés.
+- Navigation `Boutique` et `Panier`, seeders/factories de démonstration et tests ciblés `ShopCheckoutTest`.
+
+### Validation Phase 8
+| Check | Result |
+|---|---|
+| `php artisan test --filter=ShopCheckoutTest` | 6 tests passés, 28 assertions |
+| Validation HTTP locale | Invité, utilisateur et administrateur testés sur `127.0.0.1:8000` |
 
 ## Open items
 - Commit the documentation and the specification after validation. Commit the course PDFs only if sharing is permitted.

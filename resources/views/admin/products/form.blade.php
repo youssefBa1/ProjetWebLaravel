@@ -1,0 +1,5 @@
+<label class="block">Média<select name="media_id" required class="mt-1 w-full rounded border px-3 py-2"><option value="">Choisir</option>@foreach($medias as $media)<option value="{{ $media->id }}" @selected(old('media_id',$product?->media_id)==$media->id)>{{ $media->title }} ({{ $media->type }})</option>@endforeach</select></label>
+<label class="block">Nom<input name="name" required maxlength="255" value="{{ old('name',$product?->name) }}" class="mt-1 w-full rounded border px-3 py-2"></label>
+<label class="block">Format<select name="format" required class="mt-1 w-full rounded border px-3 py-2"><option value="vinyl" @selected(old('format',$product?->format)==='vinyl')>Vinyle</option><option value="bluray" @selected(old('format',$product?->format)==='bluray')>Blu-ray</option></select></label>
+<label class="block">Prix<input type="number" name="price" step="0.01" min="0" required value="{{ old('price',$product?->price) }}" class="mt-1 w-full rounded border px-3 py-2"></label>
+<label class="block">Stock<input type="number" name="stock" min="0" required value="{{ old('stock',$product?->stock ?? 0) }}" class="mt-1 w-full rounded border px-3 py-2"></label>

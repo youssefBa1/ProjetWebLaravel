@@ -9,6 +9,7 @@
     <div class="flex flex-wrap gap-3">
         <a class="rounded bg-slate-900 px-4 py-2 text-white" href="{{ route('admin.reports.index') }}">Signalements ({{ $pendingReports }})</a>
         <a class="rounded border px-4 py-2" href="{{ route('admin.users.index') }}">Utilisateurs ({{ $usersCount }})</a>
+        <a class="rounded border px-4 py-2" href="{{ route('admin.products.index') }}">Produits</a>
     </div>
 </div>
 @endsection

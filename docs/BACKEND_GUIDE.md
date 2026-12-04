@@ -108,6 +108,18 @@ Références cours : Partie 2, relations/pivots et SoftDeletes (chapitres modèl
 
 ## Questions probables du professeur
 
+## Phase 8 : boutique, panier et checkout
+
+La migration `2026_12_04_174815_make_media_release_date_nullable` rend `media.release_date` nullable. Une date externe absente reste donc `null`, sans valeur inventée. La persistance d'un média utilisée par une review accepte maintenant les métadonnées partielles.
+
+Le catalogue public est servi par `ProductController` et les vues `resources/views/shop/`. Les produits sont liés à `Media`; le format `vinyl` exige un album et `bluray` exige un film ou une série. Le CRUD se trouve dans `Admin\ProductController`, avec `ProductRequest`, la permission Spatie `manage-products` et `ProductPolicy`. La contrainte `restrictOnDelete()` de `order_items.product_id` protège l'historique des commandes.
+
+`CartController` récupère toujours le panier par `auth()->user()->cart()`, ce qui empêche l'accès aux lignes d'un autre utilisateur. Les quantités sont validées côté serveur et comparées au stock. Les prix et sous-totaux affichés sont issus d'Eloquent, jamais d'un champ envoyé par le navigateur.
+
+`CheckoutController` exécute le checkout dans `DB::transaction()`. Chaque produit est relu avec `lockForUpdate()`, le stock est revérifié, le prix courant est copié dans `order_items.unit_price`, le total est calculé côté serveur, puis le stock et le panier sont modifiés. Une exception de validation annule toute la transaction. `OrderPolicy` limite l'accès d'une commande à son propriétaire ou à un administrateur.
+
+Le cours Partie 2 sur les relations, contraintes et transactions explique les modèles `Product`, `Cart`, `CartItem`, `Order` et `OrderItem`; la Partie 3 couvre les Form Requests, policies, middleware et protection CSRF. Les routes principales sont dans `routes/web.php`, les tests dans `tests/Feature/ShopCheckoutTest.php`. La validation du panier et du checkout est une extension MVC simple au-delà des exemples CRUD du cours, sans paiement réel.
+
 **Pourquoi une nouvelle migration pour `is_banned` ?** Parce qu'une migration déjà exécutée ne se modifie pas : on ajoute une nouvelle page à l'historique.
 
 **Pourquoi `users.role` n'existe-t-il pas ?** Les rôles seront gérés par Spatie en Phase 3 ; il ne doit y avoir qu'une source de vérité.

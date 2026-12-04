@@ -14,9 +14,10 @@ class RolePermissionSeeder extends Seeder
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         $adminAccess = Permission::findOrCreate('admin.access', 'web');
+        $manageProducts = Permission::findOrCreate('manage-products', 'web');
         $userRole = Role::findOrCreate('user', 'web');
         $adminRole = Role::findOrCreate('admin', 'web');
-        $adminRole->givePermissionTo($adminAccess);
+        $adminRole->givePermissionTo([$adminAccess, $manageProducts]);
         $userRole->syncPermissions([]);
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();

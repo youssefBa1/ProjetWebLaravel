@@ -72,7 +72,7 @@ class ReviewController extends Controller
             'album' => $musicbrainz->album($externalId),
             default => null,
         };
-        abort_if(! $data || empty($data['release_date']), 404);
+        abort_if(! $data, 404);
 
         return DB::transaction(fn (): Media => Media::updateOrCreate(
             ['api_source' => $data['api_source'], 'type' => $data['type'], 'external_id' => $data['external_id']],
@@ -80,7 +80,7 @@ class ReviewController extends Controller
                 'title' => $data['title'],
                 'description' => $data['description'] ?? '',
                 'image_url' => $data['image_url'] ?? '',
-                'release_date' => $data['release_date'],
+                'release_date' => $data['release_date'] ?? null,
             ],
         ));
     }

@@ -29,7 +29,11 @@ class DemoDataSeeder extends Seeder
             Media::factory()->create(['external_id' => '202', 'api_source' => 'tmdb', 'type' => 'tv_show', 'title' => 'Série démonstration']),
             Media::factory()->create(['external_id' => '303', 'api_source' => 'musicbrainz', 'type' => 'album', 'title' => 'Album démonstration']),
         ]);
-        $products = Product::factory(3)->create(['media_id' => $media[0]->id]);
+        $products = collect([
+            Product::factory()->create(['media_id' => $media[0]->id, 'format' => 'bluray', 'name' => 'Blu-ray démonstration']),
+            Product::factory()->create(['media_id' => $media[1]->id, 'format' => 'bluray', 'name' => 'Blu-ray série démonstration']),
+            Product::factory()->create(['media_id' => $media[2]->id, 'format' => 'vinyl', 'name' => 'Vinyle démonstration']),
+        ]);
         $reviews = collect([
             $users[0]->reviews()->create(['media_id' => $media[0]->id, 'rating' => 5, 'content' => 'Très bon']),
             $users[1]->reviews()->create(['media_id' => $media[1]->id, 'rating' => 4, 'content' => 'À découvrir']),
