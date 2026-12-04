@@ -4,6 +4,26 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: ui-sans-serif, system-ui, sans-serif, 'Segoe UI', 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+    --color-ink: #f4f1eb;
+    --color-muted: #a6a19a;
+    --color-panel: #171717;
+    --color-line: #2b2926;
+    --color-accent: #d7a84f;
+}
+
+@layer base {
+    body { background: #0d0d0d; color: #f4f1eb; }
+    a { transition: color .2s ease, opacity .2s ease, transform .2s ease, background-color .2s ease; }
+    ::selection { background: #d7a84f; color: #0d0d0d; }
+}
+
+@layer components {
+    .cp-shell { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
+    .cp-panel { @apply rounded-2xl border border-white/10 bg-white/[.045] shadow-2xl shadow-black/20; }
+    .cp-button { @apply inline-flex items-center justify-center rounded-full bg-[#d7a84f] px-5 py-2.5 font-semibold text-[#15120c] hover:bg-[#edc36c] focus:outline-none focus:ring-2 focus:ring-[#d7a84f] focus:ring-offset-2 focus:ring-offset-[#0d0d0d]; }
+    .cp-button-ghost { @apply inline-flex items-center justify-center rounded-full border border-white/15 px-5 py-2.5 font-semibold text-white hover:border-[#d7a84f] hover:text-[#edc36c]; }
+    .cp-input { @apply rounded-xl border border-white/10 bg-white/[.06] px-4 py-3 text-white placeholder:text-[#77736d] focus:border-[#d7a84f] focus:outline-none focus:ring-1 focus:ring-[#d7a84f]; }
+    .cp-eyebrow { @apply text-xs font-semibold uppercase tracking-[.22em] text-[#d7a84f]; }
+    .cp-card { @apply overflow-hidden rounded-2xl border border-white/10 bg-[#171717] transition duration-300 hover:-translate-y-1 hover:border-[#d7a84f]/50 hover:shadow-xl hover:shadow-black/30; }
 }

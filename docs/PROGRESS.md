@@ -182,3 +182,10 @@
 ## Open items
 - Commit the documentation and the specification after validation. Commit the course PDFs only if sharing is permitted.
 - La stratégie de test MySQL est maintenant fixée sur `cultpeak_test` dans `phpunit.xml`.
+## Phase 10 — Refonte frontend premium
+
+- Interface Blade transformée avec une identité sombre cinématographique et des composants Tailwind réutilisables.
+- Navigation responsive avec menu mobile, états actifs, catégories médias, boutique, panier et compte conservés.
+- Accueil, découverte, détails média, boutique et panier adaptés aux artworks réels, aux fallback d’images et aux états vides existants.
+- Documentation du système visuel : `docs/DESIGN_SYSTEM.md`.
+- Validation finale à effectuer après compilation Vite : tests Laravel, build frontend, Pint et inspection navigateur desktop/mobile.

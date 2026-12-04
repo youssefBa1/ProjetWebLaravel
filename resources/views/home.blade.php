@@ -1,17 +1,9 @@
 @extends('layouts.app')
-
 @section('title', 'Accueil')
-
 @section('content')
-    <h1 class="text-4xl font-semibold tracking-tight">Bienvenue sur CultPeak</h1>
-
-    <p class="mt-4 max-w-2xl text-lg text-stone-600">
-        Découvrez, notez et critiquez des films, des séries TV et des albums musicaux.
-    </p>
-    <div class="mt-8 flex flex-wrap gap-3">
-        <a href="{{ route('media.movie.index') }}" class="rounded bg-stone-900 px-4 py-2 text-white">Films</a>
-        <a href="{{ route('media.tv.index') }}" class="rounded border border-stone-300 px-4 py-2 text-stone-700">Séries</a>
-        <a href="{{ route('media.album.index') }}" class="rounded border border-stone-300 px-4 py-2 text-stone-700">Albums</a>
-        <a href="{{ route('media.search') }}" class="rounded border border-stone-300 px-4 py-2 text-stone-700">Recherche</a>
-    </div>
+<section class="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[#171717] px-6 py-16 sm:px-12 sm:py-24">
+    <div class="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-[#d7a84f]/15 blur-3xl"></div>
+    <div class="relative max-w-3xl"><p class="cp-eyebrow">Le goût des œuvres qui restent</p><h1 class="mt-5 text-5xl font-black tracking-[-.06em] text-white sm:text-7xl">Trouvez votre prochain <span class="text-[#d7a84f]">culte.</span></h1><p class="mt-6 max-w-xl text-lg leading-8 text-[#a6a19a]">Découvrez des films, séries et albums. Notez ce qui vous marque, échangez avec une communauté curieuse et collectionnez vos éditions préférées.</p><div class="mt-9 flex flex-wrap gap-3"><a href="{{ route('media.search') }}" class="cp-button">Explorer le catalogue</a><a href="{{ route('shop.index') }}" class="cp-button-ghost">Voir la boutique</a></div></div>
+</section>
+<section class="mt-14 grid gap-5 sm:grid-cols-3"><a href="{{ route('media.movie.index') }}" class="cp-panel group p-6"><p class="cp-eyebrow">01 · Cinéma</p><h2 class="mt-3 text-2xl font-bold text-white group-hover:text-[#edc36c]">Films</h2><p class="mt-2 text-sm text-[#a6a19a]">Les histoires qui méritent un grand écran.</p></a><a href="{{ route('media.tv.index') }}" class="cp-panel group p-6"><p class="cp-eyebrow">02 · Séries</p><h2 class="mt-3 text-2xl font-bold text-white group-hover:text-[#edc36c]">Séries</h2><p class="mt-2 text-sm text-[#a6a19a]">Vos prochains marathons, sans algorithme opaque.</p></a><a href="{{ route('media.album.index') }}" class="cp-panel group p-6"><p class="cp-eyebrow">03 · Son</p><h2 class="mt-3 text-2xl font-bold text-white group-hover:text-[#edc36c]">Albums</h2><p class="mt-2 text-sm text-[#a6a19a]">Des disques à écouter, puis à garder.</p></a></section>
 @endsection

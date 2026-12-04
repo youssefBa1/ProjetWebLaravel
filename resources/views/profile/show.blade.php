@@ -1,18 +1,2 @@
-@extends('layouts.app')
-
-@section('title', 'Mon profil')
-
-@section('content')
-<div class="space-y-6">
-    <div><h1 class="text-3xl font-semibold">Profil de {{ $user->name }}</h1><p class="text-stone-600">Mes évaluations et avis</p></div>
-    @forelse ($reviews as $review)
-        <article class="rounded border bg-white p-4">
-            <a class="font-semibold text-amber-700" href="{{ route('media.show', ['type' => $review->media->type, 'externalId' => $review->media->external_id]) }}">{{ $review->media->title }}</a>
-            <p class="mt-1">{{ $review->rating }}/5</p>
-            @if ($review->content)<p class="mt-2">{{ $review->content }}</p>@endif
-        </article>
-    @empty
-        <p class="rounded bg-stone-100 p-5">Aucune évaluation publiée.</p>
-    @endforelse
-</div>
-@endsection
+@extends('layouts.app') @section('title','Mon profil') @section('content')
+<div class="space-y-8"><div><p class="cp-eyebrow">Communauté</p><h1 class="mt-2 text-4xl font-black text-white">Profil de {{ $user->name }}</h1><p class="mt-2 text-[#a6a19a]">Mes évaluations et avis</p></div><div class="space-y-4">@forelse($reviews as $review)<article class="cp-panel p-5"><a class="font-semibold text-[#d7a84f]" href="{{ route('media.show',['type'=>$review->media->type,'externalId'=>$review->media->external_id]) }}">{{ $review->media->title }}</a><p class="mt-2 text-white">{{ $review->rating }}/5</p>@if($review->content)<p class="mt-2 text-[#c1bdb5]">{{ $review->content }}</p>@endif</article>@empty<div class="cp-panel p-8 text-[#a6a19a]">Aucune évaluation publiée.</div>@endforelse</div></div>@endsection

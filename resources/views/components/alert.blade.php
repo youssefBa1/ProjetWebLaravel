@@ -1,5 +1,5 @@
 @props(['type' => 'success'])
 
-<div {{ $attributes->merge(['class' => $type === 'error' ? 'rounded bg-red-50 p-3 text-red-800' : 'rounded bg-emerald-50 p-3 text-emerald-800']) }}>
+<div {{ $attributes->merge(['class' => $type === 'error' ? 'rounded-xl border border-red-300/20 bg-red-300/10 p-4 text-red-200' : 'rounded-xl border border-emerald-300/20 bg-emerald-300/10 p-4 text-emerald-200']) }}>
     {{ $slot }}
 </div>
