@@ -75,6 +75,26 @@ Après `php artisan migrate --seed` en environnement local, le compte administra
 
 Les tests utilisent la base MySQL isolée `cultpeak_test`, configurée dans `phpunit.xml`.
 
+### E-mails et SMTP
+
+Le développement utilise volontairement `MAIL_MAILER=log` par défaut : Fortify génère le lien de réinitialisation et Laravel l’écrit dans `storage/logs/laravel.log`, sans tenter de contacter un serveur SMTP. Le message est en français et contient une URL `reset-password/{token}` à usage limité.
+
+Pour tester une livraison réelle, renseignez uniquement dans votre fichier `.env` local les paramètres fournis par votre serveur SMTP (ne les ajoutez jamais à Git) :
+
+```dotenv
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.example.com
+MAIL_PORT=587
+MAIL_USERNAME=votre-compte-smtp
+MAIL_PASSWORD=votre-mot-de-passe-ou-token-smtp
+MAIL_SCHEME=tls
+MAIL_TIMEOUT=10
+MAIL_FROM_ADDRESS=no-reply@example.com
+MAIL_FROM_NAME="${APP_NAME}"
+```
+
+Après toute modification de `.env`, exécutez `php artisan config:clear` puis demandez un lien depuis `/forgot-password`. La présence du message dans le log ou sa génération par un test ne prouve pas sa livraison : seule la réception dans la boîte cible ou la confirmation du fournisseur SMTP valide la livraison réelle. En cas d’échec SMTP, Laravel remonte l’exception de transport et l’enregistre via son gestionnaire d’erreurs ; l’application ne doit donc pas être considérée comme ayant livré le message.
+
 ## Documentation
 
 - `docs/laravel.pdf`: project specification (requirements BF01–BF22, UML, relational schema)

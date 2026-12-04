@@ -11,7 +11,7 @@
         <x-form.input name="email" label="E-mail" type="email" value="{{ $request->email }}" />
         <x-form.input name="password" label="Mot de passe" type="password" autocomplete="new-password" />
         <x-form.input name="password_confirmation" label="Confirmation" type="password" autocomplete="new-password" />
-        <button class="rounded bg-stone-900 px-4 py-2 text-white">Réinitialiser</button>
+        <button class="cp-button w-full">Réinitialiser</button>
     </form>
 </div>
 @endsection

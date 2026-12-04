@@ -5,6 +5,6 @@
     <input id="{{ $name }}" name="{{ $name }}" type="{{ $type }}" value="{{ old($name, $value) }}"
            {{ $attributes->except('value')->merge(['class' => 'cp-input w-full']) }}>
     @error($name)
-        <p class="text-sm text-red-700">{{ $message }}</p>
+        <p class="text-sm text-red-300">{{ $message }}</p>
     @enderror
 </div>

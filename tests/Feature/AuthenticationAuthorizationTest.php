@@ -4,9 +4,11 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class AuthenticationAuthorizationTest extends TestCase
@@ -34,6 +36,26 @@ class AuthenticationAuthorizationTest extends TestCase
         $this->assertAuthenticatedAs($user);
         $this->assertTrue($user->hasRole('user'));
         $this->assertTrue(Hash::check('password123', $user->password));
+    }
+
+    public function test_password_reset_generates_a_french_notification_with_a_reset_link(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create(['email' => 'reset@example.test', 'name' => 'Utilisateur Test']);
+
+        $this->post('/forgot-password', ['email' => $user->email])
+            ->assertSessionHas('status');
+
+        Notification::assertSentTo($user, ResetPassword::class, function (ResetPassword $notification) use ($user): bool {
+            $mail = $notification->toMail($user);
+            $html = $mail->render();
+
+            $this->assertSame('Réinitialisation de votre mot de passe CultPeak', $mail->subject);
+            $this->assertStringContainsString('Bonjour Utilisateur Test', $html);
+            $this->assertStringContainsString(route('password.reset', ['token' => $notification->token, 'email' => $user->email]), $html);
+
+            return true;
+        });
     }
 
     public function test_invalid_and_valid_login_and_logout(): void

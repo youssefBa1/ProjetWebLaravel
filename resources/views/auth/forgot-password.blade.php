@@ -9,7 +9,7 @@
     <form method="POST" action="{{ route('password.email') }}" class="space-y-4">
         @csrf
         <x-form.input name="email" label="E-mail" type="email" autocomplete="email" />
-        <button class="rounded bg-stone-900 px-4 py-2 text-white">Envoyer le lien</button>
+        <button class="cp-button w-full">Envoyer le lien</button>
     </form>
 </div>
 @endsection

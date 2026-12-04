@@ -11,8 +11,8 @@
         <x-form.input name="email" label="E-mail" type="email" autocomplete="email" />
         <x-form.input name="password" label="Mot de passe" type="password" autocomplete="current-password" />
         <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="remember"> Se souvenir de moi</label>
-        <button class="rounded bg-stone-900 px-4 py-2 text-white">Se connecter</button>
+        <button class="cp-button w-full">Se connecter</button>
     </form>
-    <a class="text-amber-700 underline" href="{{ route('password.request') }}">Mot de passe oublié ?</a>
+    <a class="text-[#d7a84f] underline" href="{{ route('password.request') }}">Mot de passe oublié ?</a>
 </div>
 @endsection

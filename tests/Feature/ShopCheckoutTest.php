@@ -90,6 +90,81 @@ class ShopCheckoutTest extends TestCase
         $this->assertDatabaseHas('products', ['id' => $product->id]);
     }
 
+    public function test_admin_product_forms_render_real_fields_and_keep_media_selection(): void
+    {
+        $admin = $this->admin();
+        $media = Media::factory()->create(['title' => 'Abbey Road', 'type' => 'album']);
+        $product = Product::factory()->create(['media_id' => $media->id, 'name' => 'Vinyle Abbey Road']);
+
+        $this->actingAs($admin)
+            ->get('/admin/products/create')
+            ->assertOk()
+            ->assertSee('name="media_id"', false)
+            ->assertSee('name="name"', false)
+            ->assertSee('name="format"', false)
+            ->assertSee('name="price"', false)
+            ->assertSee('name="stock"', false)
+            ->assertSee('Abbey Road')
+            ->assertDontSee("@include('admin.products.form", false);
+
+        $this->actingAs($admin)
+            ->get('/admin/products/'.$product->id.'/edit')
+            ->assertOk()
+            ->assertSee('value="Vinyle Abbey Road"', false)
+            ->assertSee('selected', false)
+            ->assertDontSee("@include('admin.products.form", false);
+    }
+
+    public function test_product_validation_uses_french_field_names(): void
+    {
+        $admin = $this->admin();
+
+        $this->actingAs($admin)
+            ->from('/admin/products/create')
+            ->post('/admin/products', ['media_id' => 999999, 'name' => '', 'format' => '', 'price' => '', 'stock' => ''])
+            ->assertSessionHasErrors(['media_id', 'name', 'format', 'price', 'stock']);
+
+        $errors = session('errors')->getBag('default')->getMessages();
+        $this->assertStringContainsString('média', $errors['media_id'][0]);
+        $this->assertStringNotContainsString('media_id', $errors['media_id'][0]);
+    }
+
+    public function test_admin_can_search_and_create_a_product_from_new_external_media(): void
+    {
+        Http::fake([
+            'api.themoviedb.org/3/search/movie*' => Http::response(['results' => [[
+                'id' => 777, 'title' => 'Film externe', 'overview' => 'Résumé', 'poster_path' => '/poster.jpg',
+                'release_date' => '2026-01-02', 'vote_average' => 8, 'vote_count' => 10,
+            ]]], 200),
+            'api.themoviedb.org/3/movie/777*' => Http::response([
+                'id' => 777, 'title' => 'Film externe', 'overview' => 'Résumé détaillé', 'poster_path' => '/poster.jpg',
+                'release_date' => '2026-01-02', 'vote_average' => 8, 'vote_count' => 10,
+            ], 200),
+        ]);
+        $admin = $this->admin();
+
+        $this->actingAs($admin)
+            ->get('/admin/products/create?media_search=Film%20externe&media_type=movie')
+            ->assertOk()
+            ->assertSee('Film externe')
+            ->assertSee('Film')
+            ->assertSee('name="external_selection"', false)
+            ->assertSee('poster.jpg');
+
+        $this->actingAs($admin)->post('/admin/products', [
+            'external_selection' => 'tmdb|movie|777',
+            'name' => 'Blu-ray Film externe',
+            'format' => 'bluray',
+            'price' => 24.90,
+            'stock' => 4,
+        ])->assertRedirect();
+
+        $media = Media::where(['api_source' => 'tmdb', 'type' => 'movie', 'external_id' => '777'])->firstOrFail();
+        $this->assertSame('Film externe', $media->title);
+        $this->assertDatabaseHas('products', ['media_id' => $media->id, 'name' => 'Blu-ray Film externe']);
+        $this->assertSame(1, Media::where(['api_source' => 'tmdb', 'type' => 'movie', 'external_id' => '777'])->count());
+    }
+
     public function test_review_can_persist_media_without_a_release_date(): void
     {
         Http::fake(['api.themoviedb.org/3/movie/888*' => Http::response([
