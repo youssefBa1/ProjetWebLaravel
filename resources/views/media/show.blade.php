@@ -44,5 +44,74 @@
             @endif
         </div>
     </div>
+    <section class="mt-10 space-y-5">
+        <div>
+            <h2 class="text-2xl font-semibold">Évaluations CultPeak</h2>
+            <p class="text-slate-600">
+                @if ($reviewCount)
+                    {{ number_format($communityRating, 1, ',', ' ') }}/5 · {{ $reviewCount }} avis
+                @else
+                    Aucun avis pour le moment.
+                @endif
+            </p>
+        </div>
+
+        @auth
+            @if (! $userReview)
+                <form method="POST" action="{{ route('reviews.store', ['type' => $media['type'], 'externalId' => $media['external_id']]) }}" class="space-y-3 rounded border bg-white p-4">
+                    @csrf
+                    <h3 class="font-semibold">Votre évaluation</h3>
+                    <select name="rating" required class="rounded border px-3 py-2">
+                        <option value="">Note</option>
+                        @for ($rating = 1; $rating <= 5; $rating++)
+                            <option value="{{ $rating }}" @selected(old('rating') == $rating)>{{ $rating }}/5</option>
+                        @endfor
+                    </select>
+                    <textarea name="content" rows="3" maxlength="5000" placeholder="Votre avis (facultatif)" class="block w-full rounded border px-3 py-2">{{ old('content') }}</textarea>
+                    <button class="rounded bg-slate-900 px-4 py-2 text-white">Publier</button>
+                </form>
+            @else
+                <form method="POST" action="{{ route('reviews.update', $userReview) }}" class="space-y-3 rounded border bg-white p-4">
+                    @csrf @method('PATCH')
+                    <h3 class="font-semibold">Modifier votre évaluation</h3>
+                    <select name="rating" required class="rounded border px-3 py-2">
+                        @for ($rating = 1; $rating <= 5; $rating++)
+                            <option value="{{ $rating }}" @selected($userReview->rating === $rating)>{{ $rating }}/5</option>
+                        @endfor
+                    </select>
+                    <textarea name="content" rows="3" maxlength="5000" class="block w-full rounded border px-3 py-2">{{ $userReview->content }}</textarea>
+                    <button class="rounded bg-slate-900 px-4 py-2 text-white">Enregistrer</button>
+                </form>
+            @endif
+        @else
+            <p><a class="text-amber-700 underline" href="{{ route('login') }}">Connectez-vous</a> pour publier une évaluation.</p>
+        @endauth
+
+        <div class="space-y-4">
+            @foreach ($reviews as $review)
+                <article class="rounded border bg-white p-4">
+                    <div class="flex items-center justify-between gap-4">
+                        <p class="font-semibold">{{ $review->user->name }} · {{ $review->rating }}/5</p>
+                        <p class="text-sm text-slate-500">{{ $review->created_at->format('d/m/Y') }}</p>
+                    </div>
+                    @if ($review->content)<p class="mt-2">{{ $review->content }}</p>@endif
+                    <div class="mt-3 flex flex-wrap gap-3 text-sm">
+                        @auth
+                            @if (auth()->id() !== $review->user_id)
+                                @if ($review->likes->contains(auth()->id()))
+                                    <form method="POST" action="{{ route('reviews.likes.destroy', $review) }}">@csrf @method('DELETE')<button>Ne plus aimer ({{ $review->likes_count }})</button></form>
+                                @else
+                                    <form method="POST" action="{{ route('reviews.likes.store', $review) }}">@csrf<button>Aimer ({{ $review->likes_count }})</button></form>
+                                @endif
+                                <form method="POST" action="{{ route('reviews.reports.store', $review) }}" class="flex gap-2">@csrf<input name="reason" required maxlength="255" placeholder="Motif du signalement" class="rounded border px-2 py-1"><button class="text-red-700">Signaler</button></form>
+                            @endif
+                        @else
+                            <span>{{ $review->likes_count }} appréciation(s)</span>
+                        @endauth
+                    </div>
+                </article>
+            @endforeach
+        </div>
+    </section>
 </main>
 @endsection

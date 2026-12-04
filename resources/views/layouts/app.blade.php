@@ -11,6 +11,12 @@
     @include('partials.navbar')
 
     <main class="flex-1 mx-auto w-full max-w-5xl px-6 py-12">
+        @if (session('success'))
+            <x-alert class="mb-6">{{ session('success') }}</x-alert>
+        @endif
+        @if ($errors->any())
+            <x-alert type="error" class="mb-6">{{ $errors->first() }}</x-alert>
+        @endif
         @yield('content')
     </main>
 

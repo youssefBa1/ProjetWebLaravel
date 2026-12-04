@@ -2,8 +2,13 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReviewController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PageController::class, 'home'])
@@ -17,11 +22,24 @@ Route::get('/media/{type}/{externalId}', [MediaController::class, 'show'])
     ->whereIn('type', ['movie', 'tv_show', 'album'])->name('media.show');
 
 Route::middleware(['auth', 'not-banned'])->group(function () {
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
     Route::get('/account', [AccountController::class, 'edit'])->name('account.edit');
     Route::put('/account/profile', [AccountController::class, 'updateProfile'])->name('account.profile.update');
     Route::put('/account/password', [AccountController::class, 'updatePassword'])->name('account.password.update');
+    Route::post('/media/{type}/{externalId}/reviews', [ReviewController::class, 'store'])
+        ->whereIn('type', ['movie', 'tv_show', 'album'])->name('reviews.store');
+    Route::patch('/reviews/{review}', [ReviewController::class, 'update'])->name('reviews.update');
+    Route::post('/reviews/{review}/likes', [ReviewController::class, 'like'])->name('reviews.likes.store');
+    Route::delete('/reviews/{review}/likes', [ReviewController::class, 'unlike'])->name('reviews.likes.destroy');
+    Route::post('/reviews/{review}/reports', [ReviewController::class, 'report'])->name('reviews.reports.store');
 });
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'not-banned', 'permission:admin.access'])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::patch('/reports/{report}/status', [ReportController::class, 'update'])->name('reports.update');
+    Route::delete('/reviews/{review}', [AdminReviewController::class, 'destroy'])->name('reviews.destroy');
+    Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::patch('/users/{user}/ban', [UserController::class, 'ban'])->name('users.ban');
+    Route::patch('/users/{user}/unban', [UserController::class, 'unban'])->name('users.unban');
 });

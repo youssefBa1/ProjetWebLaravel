@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\SearchMediaRequest;
+use App\Models\Media;
 use App\Services\MusicBrainzService;
 use App\Services\TmdbService;
 use Illuminate\Http\Request;
@@ -46,6 +47,15 @@ class MediaController extends Controller
         };
         abort_if(! $media, 404);
 
-        return view('media.show', compact('media'));
+        $localMedia = Media::where('api_source', $media['api_source'])
+            ->where('type', $type)
+            ->where('external_id', $externalId)
+            ->first();
+        $reviews = $localMedia?->reviews()->with('user')->withCount('likes')->latest()->get() ?? collect();
+        $communityRating = $reviews->avg('rating');
+        $reviewCount = $reviews->count();
+        $userReview = auth()->check() ? $reviews->firstWhere('user_id', auth()->id()) : null;
+
+        return view('media.show', compact('media', 'localMedia', 'reviews', 'communityRating', 'reviewCount', 'userReview'));
     }
 }

@@ -14,6 +14,7 @@
         <a href="{{ route('media.album.index') }}" class="{{ request()->routeIs('media.album.index') || (request()->routeIs('media.show') && request('type') === 'album') ? 'font-semibold text-amber-700' : 'text-stone-600' }}">Albums</a>
         <a href="{{ route('media.search') }}" class="{{ request()->routeIs('media.search') ? 'font-semibold text-amber-700' : 'text-stone-600' }}">Recherche</a>
         @auth
+            <a href="{{ route('profile.show') }}" class="{{ request()->routeIs('profile.show') ? 'font-semibold text-amber-700' : 'text-stone-600' }}">Mon profil</a>
             <a href="{{ route('account.edit') }}" class="text-stone-600">Mon compte</a>
             @can('admin.access')
                 <a href="{{ route('admin.dashboard') }}" class="text-stone-600">Administration</a>

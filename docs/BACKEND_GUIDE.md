@@ -96,6 +96,16 @@ La recherche MusicBrainz construit une requête Lucene groupée : les mots sont 
 
 Les cartes utilisent directement l'URL Cover Art Archive `release-group/{mbid}/front-250` avec `loading="lazy"`; elles ne font aucun appel MusicBrainz supplémentaire. Une erreur d'image révèle le fallback. Le détail utilise `front-500`, affiche les crédits artistes, date, genres, tags et la tracklist lorsque le release fournit `media.tracks`. Les champs absents restent absents.
 
+## Phases 6-7 : communauté et modération
+
+Une évaluation est créée par `ReviewController` après résolution du média externe et `Media::updateOrCreate`. La contrainte unique `(user_id, media_id)` et la vérification applicative garantissent une évaluation par utilisateur et par média. `ReviewRequest` valide la note de 1 à 5 et le texte facultatif. Les affichages utilisent les reviews non supprimées par défaut, avec moyenne et compteur calculés dans `MediaController`, jamais dans Blade.
+
+Les likes et signalements ont chacun une route nommée et un formulaire CSRF. `ReviewPolicy` interdit les auto-likes, auto-signalements, actions sur une review supprimée et actions d'un utilisateur banni. Les contraintes uniques de la base complètent ces contrôles. Le profil (`ProfileController`) affiche les évaluations publiques de l'utilisateur, et les reviews supprimées sont exclues automatiquement par `SoftDeletes`.
+
+La modération est sous `admin` et `permission:admin.access`. `Admin\ReportController` filtre les signalements et charge les reviews avec `withTrashed()` pour conserver l'historique. `Admin\ReviewController` effectue une suppression logique dans une transaction et résout les signalements encore pending. `Admin\UserController` applique les policies `ban`/`unban`; un administrateur ne peut pas se bannir lui-même ni bannir un autre administrateur. Les contrôleurs utilisent `validated()`, les policies sont appelées par `authorize()` et les vues utilisent `@csrf`, `@method`, `@auth` et des messages flash.
+
+Références cours : Partie 2, relations/pivots et SoftDeletes (chapitres modèles et relations), Partie 3, Form Requests, middleware, policies et autorisation. Fichiers principaux : `app/Http/Controllers/ReviewController.php`, `ProfileController.php`, `app/Policies/ReviewPolicy.php`, `app/Http/Requests/ReviewRequest.php`, `routes/web.php`, `resources/views/media/show.blade.php` et `resources/views/admin/`.
+
 ## Questions probables du professeur
 
 **Pourquoi une nouvelle migration pour `is_banned` ?** Parce qu'une migration déjà exécutée ne se modifie pas : on ajoute une nouvelle page à l'historique.

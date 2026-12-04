@@ -140,6 +140,18 @@
 | Cartes albums live | URLs Cover Art Archive `front-250` présentes |
 | Détail album live | Métadonnées et couverture rendues |
 
+### Phases 6-7 : communauté et modération
+- Ajout des évaluations 1-5, avis facultatifs, modification propriétaire, moyennes et compteurs CultPeak.
+- Ajout des likes/unlikes, signalements avec motif, profil utilisateur et persistance locale du média à la première évaluation.
+- Ajout de l'interface admin des signalements, suppression logique des reviews avec résolution transactionnelle des reports pending, et bannissement/débannissement des utilisateurs.
+- Les policies, Form Requests, contraintes uniques, middleware `not-banned` et permissions Spatie protègent les écritures et les routes d'administration.
+- Tests ciblés dans `tests/Feature/CommunityModerationTest.php` couvrant workflows, doublons, ownership, SoftDeletes, rapports et administration.
+
+### Validation intermédiaire Phases 6-7
+| Check | Result |
+|---|---|
+| `php artisan test --filter=CommunityModerationTest` | 4 tests passés, 24 assertions |
+
 ## Next
 - Phase 2 onwards: follow ChatGPT's plan. External API credentials (TMDB) are needed in Phase 7.
 
