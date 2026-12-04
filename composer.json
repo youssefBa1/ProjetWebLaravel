@@ -7,8 +7,10 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
+        "laravel/fortify": "1.x-dev",
         "laravel/framework": "^13.17",
-        "laravel/tinker": "^3.0"
+        "laravel/tinker": "^3.0",
+        "spatie/laravel-permission": "7.4"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
@@ -82,5 +84,35 @@
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "repositories": [{
+        "type": "package",
+        "package": {
+            "name": "laravel/fortify",
+            "version": "1.x-dev",
+            "dist": {
+                "url": "https://codeload.github.com/laravel/fortify/zip/26a8d74c1f7ef71820a6851a7eac27b8b1dc3c38",
+                "type": "zip"
+            },
+            "autoload": {
+                "psr-4": {
+                    "Laravel\\Fortify\\": "src/"
+                }
+            },
+            "extra": {
+                "laravel": {
+                    "providers": ["Laravel\\Fortify\\FortifyServiceProvider"]
+                }
+            },
+            "require": {
+                "php": "^8.2",
+                "ext-json": "*",
+                "bacon/bacon-qr-code": "^3.0",
+                "illuminate/console": "^12.0|^13.0",
+                "illuminate/support": "^12.0|^13.0",
+                "laravel/passkeys": "^0.3.0",
+                "pragmarx/google2fa": "^9.0"
+            }
+        }
+    }]
 }

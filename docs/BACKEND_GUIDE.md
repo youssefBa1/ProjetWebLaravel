@@ -1,5 +1,27 @@
 # CultPeak - Guide backend de la Phase 2
 
+## Phases 3-4 : authentification et autorisation
+
+L'authentification répond à « qui est cette personne ? ». Fortify vérifie l'e-mail et le mot de passe, ouvre une session et régénère l'identifiant de session. L'autorisation répond à « a-t-elle le droit de faire cette action ? ». Spatie fournit les rôles, permissions et middlewares ; `UserPolicy` vérifie ici la propriété d'un compte.
+
+Fortify est configuré par `config/fortify.php`. Les routes `/login`, `/logout`, `/register`, `/forgot-password` et `/reset-password` sont fournies par le package. `app/Providers/FortifyServiceProvider.php` déclare les vues Blade, la limite de cinq connexions par minute et le callback de connexion qui refuse un utilisateur banni.
+
+Le parcours d'inscription est : `resources/views/auth/register.blade.php` -> POST `/register` -> contrôleur Fortify -> `app/Actions/Fortify/CreateNewUser.php` -> validation et création -> `assignRole('user')` -> session -> redirection `/`. La connexion suit le même principe avec `auth/login.blade.php`, le hash stocké et une session régénérée. La déconnexion est un POST avec `@csrf`, jamais un lien GET.
+
+La session est identifiée par un cookie ; ses données sont stockées par le driver configuré. Les routes protégées passent par `auth`, puis `not-banned` (`app/Http/Middleware/EnsureUserIsNotBanned.php`). Si un utilisateur est banni après sa connexion, ce middleware déconnecte la session, l'invalide et renvoie 403. Le cast `hashed` de `User` et `Hash::make()` empêchent de stocker un mot de passe en clair.
+
+La réinitialisation utilise `password_reset_tokens`, un jeton à durée limitée et les vues `forgot-password.blade.php` / `reset-password.blade.php`. En local, `MAIL_MAILER=log` écrit le lien dans `storage/logs/laravel.log`.
+
+`AccountController` expose `account.edit`, `account.profile.update` et `account.password.update`. Les règles sont dans `UpdateProfileRequest` et `UpdatePasswordRequest`; le contrôleur n'utilise que `validated()`. Toutes les mutations utilisent `@csrf`, `@method('PUT')` et le pattern Post/Redirect/Get. `UserPolicy::update()` refuse toute modification d'un autre compte. Les champs `role` et `permission` ne sont ni validés ni remplissables.
+
+`User` utilise `HasRoles`. `RolePermissionSeeder` crée les rôles `user` et `admin` et la permission minimale `admin.access`. Les nouveaux comptes reçoivent toujours `user`. Le compte local de démonstration est `admin@cultpeak.test` / `password`.
+
+La migration `2026_12_04_161854_create_permission_tables.php` ajoute les tables d'infrastructure `roles`, `permissions`, `model_has_roles`, `model_has_permissions` et `role_has_permissions`. Elles sont distinctes des dix tables métier. `bootstrap/app.php` déclare les alias `permission`, `role` et `not-banned`. `/admin` utilise `auth`, `not-banned` et `permission:admin.access`. `@can('admin.access')` ne fait que masquer le lien ; le middleware reste la protection serveur. `AppServiceProvider` donne tous les droits à l'admin, sauf si le compte est banni.
+
+**Questions du professeur :** Fortify fournit déjà les routes et contrôleurs sensibles ; notre code fournit les vues, actions et configuration. Après cinq essais de connexion par minute, Fortify renvoie 429. Le rôle n'est jamais choisi dans le formulaire : il est fixé côté serveur. Un middleware protège une zone avant le contrôleur, tandis qu'une policy vérifie une ressource précise. `@can` adapte l'affichage mais ne remplace pas l'autorisation serveur. `@csrf` empêche un autre site de déclencher un formulaire au nom de la session.
+
+Le cours `LARAVEL_P3_Securite_Auth.pdf` est appliqué sur les pages 28-36 (Fortify), 37-50 (Spatie), 60-67 (sécurité), 63-65 (bonnes pratiques) et 69-73 (bilan).
+
 Ce document décrit la base de données et Eloquent de CultPeak en français. Le code reste volontairement simple : les migrations décrivent le schéma, les modèles décrivent les relations, et `DemoDataSeeder` fournit une petite base locale reproductible.
 
 ## Migrations et contraintes

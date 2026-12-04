@@ -14,6 +14,16 @@ class DemoDataSeeder extends Seeder
     public function run(): void
     {
         $users = User::factory(3)->create();
+        $users->each(fn (User $user) => $user->assignRole('user'));
+
+        if (app()->environment(['local', 'testing'])) {
+            $admin = User::factory()->create([
+                'name' => 'Administrateur de démonstration',
+                'email' => 'admin@cultpeak.test',
+                'password' => 'password',
+            ]);
+            $admin->assignRole('admin');
+        }
         $media = collect([
             Media::factory()->create(['external_id' => '101', 'api_source' => 'tmdb', 'type' => 'movie', 'title' => 'Film démonstration']),
             Media::factory()->create(['external_id' => '202', 'api_source' => 'tmdb', 'type' => 'tv_show', 'title' => 'Série démonstration']),

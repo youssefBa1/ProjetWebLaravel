@@ -41,7 +41,7 @@ php artisan key:generate
 # 5. Tables
 php artisan migrate
 
-# 6. Frontend (needs internet access: the font is downloaded at build time)
+# 6. Frontend (polices système locales)
 npm install
 npm run build
 ```
@@ -63,7 +63,17 @@ php artisan test                         # run the tests
 php artisan route:list --except-vendor   # list the application routes
 php artisan migrate:status               # migration status
 php artisan config:clear                 # after editing .env
+php artisan db:seed                      # rôles et données de démonstration
+php artisan permission:cache-reset       # après une modification des permissions
 ```
+
+## Authentification et démonstration
+
+L'authentification utilise Laravel Fortify, sans Breeze ni Jetstream. Les vues sont dans `resources/views/auth/`; le mot de passe oublié utilise `MAIL_MAILER=log` et écrit le lien dans `storage/logs/laravel.log`. Spatie Laravel Permission gère les rôles `user` et `admin`.
+
+Après `php artisan migrate --seed` en environnement local, le compte administrateur de démonstration est `admin@cultpeak.test` avec le mot de passe `password`. Les nouveaux comptes reçoivent automatiquement le rôle `user`. Le back-office minimal est accessible sur `/admin` uniquement avec `admin.access`; les comptes bannis sont refusés à la connexion et déconnectés lorsqu'ils tentent une action protégée.
+
+Les tests utilisent la base MySQL isolée `cultpeak_test`, configurée dans `phpunit.xml`.
 
 ## Documentation
 

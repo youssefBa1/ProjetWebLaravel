@@ -50,6 +50,28 @@
 - Les suppressions physiques de reviews signalées sont bloquées par la FK `review_reports.review_id`; la suppression métier normale reste logique.
 - Aucun contrôleur, authentification, autorisation, API externe ou interface métier n'a été ajouté.
 
+## Phases 3-4 - Authentication and Authorization ✅ (2026-12-04)
+- Laravel Fortify installé et configuré pour inscription, connexion, déconnexion, limitation des tentatives, réinitialisation par e-mail log et mises à jour de compte.
+- Vues Blade d'authentification françaises et composants anonymes ajoutés.
+- Spatie Laravel Permission 7.4.0 installé ; `HasRoles`, migration et `RolePermissionSeeder` ajoutés.
+- Rôles `user` et `admin`, permission minimale `admin.access`, attribution automatique à l'inscription et compte de démonstration local.
+- Middleware `not-banned`, `UserPolicy`, routes compte protégées et landing page `/admin` ajoutés.
+- Tests d'authentification et d'autorisation ajoutés pour inscription, rôles, connexion, déconnexion, hash, compte banni, accès invité, admin, anti-élévation et propriété.
+
+### Validation Phases 3-4
+| Check | Result |
+|---|---|
+| `php artisan migrate` | Succès sur `cultpeak`, migration Spatie exécutée |
+| `php artisan migrate:status` | Toutes les migrations en état `Ran` |
+| `php artisan route:list` | Routes Fortify, compte et administration présentes |
+| `php artisan test` | 15 tests passés, 57 assertions |
+| `npm run build` | Succès, Vite 8.4.1 |
+| `pint --test` | Succès |
+
+### Déviations documentées
+- La branche stable Fortify exposée par Packagist ne déclarait pas encore Illuminate 13 dans cet environnement. La branche officielle `1.x` est installée comme `laravel/fortify 1.x-dev` via une archive GitHub déclarée dans `composer.json`; Spatie reste en version stable `7.4.0`.
+- Les fonctionnalités 2FA et passkeys générées facultativement par `fortify:install` ont été retirées car elles ne font pas partie du périmètre Phases 3-4.
+
 ## Next
 - Phase 2 onwards: follow ChatGPT's plan. External API credentials (TMDB) are needed in Phase 7.
 
