@@ -1,1 +1,76 @@
-﻿# ProjetWebLaravel
+﻿# CultPeak
+
+Laravel web application for discovering, rating and reviewing movies, TV shows and music albums, with a small vinyl / Blu-ray shop and an administration area.
+
+University project: Habib Ayadi, Youssef Ben Ameur.
+
+## Requirements
+
+| Tool | Version | Notes |
+|---|---|---|
+| PHP | 8.3 or newer | extensions: `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `tokenizer`, `xml`, `curl`; `zip` recommended for Composer |
+| Composer | 2.x | |
+| Node.js / npm | Node 20.19+ (tested with 26.14) | needed for Vite |
+| MySQL | 8.x | |
+| Git | any recent version | |
+
+On Windows, [Laragon](https://laragon.org/) provides PHP, MySQL and Composer. Laragon's bundled Node.js may be too old: check `node -v` and install a recent Node.js if needed.
+
+## Installation
+
+```bash
+# 1. Get the code
+git clone git@github.com:youssefBa1/ProjetWebLaravel.git
+cd ProjetWebLaravel
+
+# 2. PHP dependencies
+composer install
+
+# 3. Environment file
+cp .env.example .env          # PowerShell: Copy-Item .env.example .env
+php artisan key:generate
+```
+
+4. **Database.** Start MySQL and create an empty database named `cultpeak`, for example with HeidiSQL or phpMyAdmin, or with:
+   ```sql
+   CREATE DATABASE cultpeak CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
+   If your MySQL user or password is not `root` with an empty password, change `DB_USERNAME` / `DB_PASSWORD` in `.env`. Do not edit `.env.example`.
+
+```bash
+# 5. Tables
+php artisan migrate
+
+# 6. Frontend (needs internet access: the font is downloaded at build time)
+npm install
+npm run build
+```
+
+> **PowerShell:** if `npm` fails with "running scripts is disabled on this system", use `npm.cmd install` / `npm.cmd run build`, or run the commands from Git Bash.
+
+## Running the application
+
+```bash
+php artisan serve        # http://127.0.0.1:8000
+```
+
+During frontend work, run `npm run dev` in a second terminal (live reload) instead of `npm run build`.
+
+## Useful commands
+
+```bash
+php artisan test                         # run the tests
+php artisan route:list --except-vendor   # list the application routes
+php artisan migrate:status               # migration status
+php artisan config:clear                 # after editing .env
+```
+
+## Documentation
+
+- `docs/laravel.pdf`: project specification (requirements BF01–BF22, UML, relational schema)
+- `docs/DATABASE_SCHEMA.md`: approved database schema
+- `docs/BUSINESS_RULES.md`: approved business rules
+- `docs/PROGRESS.md`: progress by phase
+- `CLAUDE.md`: coding conventions for the project
+
+The course PDFs (`docs/courses/`) are not stored in Git. Copy them in by hand if needed.
