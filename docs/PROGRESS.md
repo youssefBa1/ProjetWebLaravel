@@ -166,6 +166,19 @@
 | `php artisan test --filter=ShopCheckoutTest` | 6 tests passés, 28 assertions |
 | Validation HTTP locale | Invité, utilisateur et administrateur testés sur `127.0.0.1:8000` |
 
+### Phase 9 : API REST et Sanctum
+- Sanctum 4.5 installé pour Laravel 13 avec migration `personal_access_tokens`.
+- Routes API sous `routes/api.php`, contrôleurs `app/Http/Controllers/Api` et Resources JSON paginées.
+- Endpoints publics pour médias, reviews et produits locaux ; login/logout Bearer, profil courant et création/modification ownership des reviews.
+- Middleware `auth:sanctum` et `not-banned`, validation JSON, policies et exclusion des données sensibles.
+- Collection Postman importable dans `docs/postman/CultPeak-Phase9.postman_collection.json`, sans credential réel.
+
+### Validation Phase 9
+| Check | Result |
+|---|---|
+| `php artisan test --filter=ApiTest` | 5 tests passés, 28 assertions |
+| Validation HTTP locale | Médias/produits publics, login, `/me`, token invalide, logout et CRUD review testés |
+
 ## Open items
 - Commit the documentation and the specification after validation. Commit the course PDFs only if sharing is permitted.
 - La stratégie de test MySQL est maintenant fixée sur `cultpeak_test` dans `phpunit.xml`.

@@ -106,6 +106,18 @@ La modération est sous `admin` et `permission:admin.access`. `Admin\ReportContr
 
 Références cours : Partie 2, relations/pivots et SoftDeletes (chapitres modèles et relations), Partie 3, Form Requests, middleware, policies et autorisation. Fichiers principaux : `app/Http/Controllers/ReviewController.php`, `ProfileController.php`, `app/Policies/ReviewPolicy.php`, `app/Http/Requests/ReviewRequest.php`, `routes/web.php`, `resources/views/media/show.blade.php` et `resources/views/admin/`.
 
+## Phase 9 : API REST et Sanctum
+
+Le site consomme les APIs TMDB/MusicBrainz, tandis que cette phase expose une petite API REST CultPeak à des clients externes. `routes/api.php` est préfixé automatiquement par `/api` et chaque route appelle un contrôleur sous `app/Http/Controllers/Api`. Les collections publiques paginent les médias, reviews et produits locaux ; elles ne renvoient jamais directement un modèle complet.
+
+Les classes de `app/Http/Resources/` sont des listes blanches JSON : `MediaResource`, `ReviewResource`, `ProductResource` et `UserResource` choisissent explicitement les champs envoyés. Les verbes suivent REST : `GET` lit, `POST` crée une review et renvoie `201`, `PUT` modifie sa review parente et renvoie `200`, et les erreurs renvoient `401` (jeton absent/invalide), `403` (compte banni ou ownership), `404` (ressource absente) ou `422` (validation).
+
+Sanctum 4.5 est installé pour Laravel 13. `User` utilise `HasApiTokens`; `POST /api/login` vérifie le hash du mot de passe et renvoie une seule fois le `plainTextToken`. Le client le présente dans `Authorization: Bearer ...`. `POST /api/logout` révoque les tokens de l'utilisateur, et `auth:sanctum` protège `/api/me`, la création et la modification des reviews. Le middleware `not-banned` s'applique aussi aux routes API et renvoie un JSON `403` sans utiliser la session.
+
+La Form Request `ApiReviewRequest` réutilise les règles métier de note 1-5 et l'ownership est contrôlé par `ReviewPolicy`. Un utilisateur ne peut pas modifier la review d'un autre ni créer deux reviews pour le même média. Le JSON public exclut automatiquement les reviews SoftDeletes et ne contient ni mot de passe, ni token, ni permission administrative.
+
+Références : annexe API REST, chapitres 1 (API/JSON/verbes/codes, pages 5-10), 2 (install:api, Resources, contrôleurs et routes, pages 11-18), 3 (tests HTTP et erreurs 404/422, pages 19-21), 4 (Sanctum, Bearer, login/logout et middleware, pages 22-26). Cette exposition JSON est distincte des vues Blade mais réutilise les mêmes modèles, contraintes et policies.
+
 ## Questions probables du professeur
 
 ## Phase 8 : boutique, panier et checkout

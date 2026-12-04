@@ -12,9 +12,15 @@ class EnsureUserIsNotBanned
     public function handle(Request $request, Closure $next): Response
     {
         if ($request->user()?->is_banned) {
-            Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
+            if ($request->hasSession()) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+            }
+
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Compte suspendu.'], 403);
+            }
 
             abort(403, 'Compte suspendu.');
         }
