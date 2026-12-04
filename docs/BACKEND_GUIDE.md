@@ -120,6 +120,10 @@ Références : annexe API REST, chapitres 1 (API/JSON/verbes/codes, pages 5-10),
 
 ## Questions probables du professeur
 
+## Audit final
+
+La matrice BF01-BF22, les résultats de sécurité, la mesure MusicBrainz et la checklist d'installation sont dans `docs/FINAL_AUDIT.md`. Le contrôleur `MediaController` eager-load maintenant l'état du like courant sur les avis affichés, ce qui évite un appel `review_likes` par avis. Les audits de dépendances sont à relancer avec accès réseau avant une mise en production.
+
 ## Phase 8 : boutique, panier et checkout
 
 La migration `2026_12_04_174815_make_media_release_date_nullable` rend `media.release_date` nullable. Une date externe absente reste donc `null`, sans valeur inventée. La persistance d'un média utilisée par une review accepte maintenant les métadonnées partielles.

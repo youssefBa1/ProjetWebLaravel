@@ -51,7 +51,11 @@ class MediaController extends Controller
             ->where('type', $type)
             ->where('external_id', $externalId)
             ->first();
-        $reviews = $localMedia?->reviews()->with('user')->withCount('likes')->latest()->get() ?? collect();
+        $reviewsQuery = $localMedia?->reviews()->with('user')->withCount('likes');
+        if ($reviewsQuery && auth()->check()) {
+            $reviewsQuery->with(['likes' => fn ($query) => $query->whereKey(auth()->id())]);
+        }
+        $reviews = $reviewsQuery?->latest()->get() ?? collect();
         $communityRating = $reviews->avg('rating');
         $reviewCount = $reviews->count();
         $userReview = auth()->check() ? $reviews->firstWhere('user_id', auth()->id()) : null;

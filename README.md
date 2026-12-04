@@ -84,3 +84,7 @@ Les tests utilisent la base MySQL isolée `cultpeak_test`, configurée dans `php
 - `CLAUDE.md`: coding conventions for the project
 
 The course PDFs (`docs/courses/`) are not stored in Git. Copy them in by hand if needed.
+
+## Audit final
+
+La couverture BF01-BF22, les vérifications de sécurité, les mesures MusicBrainz et la checklist de démonstration sont disponibles dans `docs/FINAL_AUDIT.md`. Le compte administrateur de démonstration est créé uniquement en environnement `local` ou `testing` et ne doit jamais être utilisé en production.

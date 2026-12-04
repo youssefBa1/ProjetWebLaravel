@@ -189,3 +189,10 @@
 - Accueil, découverte, détails média, boutique et panier adaptés aux artworks réels, aux fallback d’images et aux états vides existants.
 - Documentation du système visuel : `docs/DESIGN_SYSTEM.md`.
 - Validation finale à effectuer après compilation Vite : tests Laravel, build frontend, Pint et inspection navigateur desktop/mobile.
+
+## Phase 11 — Audit final
+
+- Matrice BF01-BF22, contrôle sécurité, reproductibilité et limitations consignés dans `docs/FINAL_AUDIT.md`.
+- Mesure MusicBrainz effectuée sur l'application réelle : premier appel observé à environ 8,2 s et réponse identique en cache à environ 0,3 s.
+- Correction ciblée du chargement des likes sur les détails médias pour éviter le N+1 ; test de régression ajouté.
+- `composer audit` et `npm audit` n'ont pas pu joindre leurs registres dans cet environnement ; aucune mise à jour aveugle n'a été faite.

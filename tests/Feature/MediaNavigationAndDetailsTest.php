@@ -2,7 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\Media;
+use App\Models\User;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -98,5 +102,28 @@ class MediaNavigationAndDetailsTest extends TestCase
         ]);
 
         $this->get('/media/album/album-303')->assertOk()->assertSee('Album detail')->assertSee('2001-05-06');
+    }
+
+    public function test_media_detail_eager_loads_like_state_without_one_query_per_review(): void
+    {
+        Http::fake(['api.themoviedb.org/3/movie/101*' => Http::response([
+            'id' => 101, 'title' => 'Film avec avis', 'overview' => 'Résumé', 'release_date' => '2024-01-01',
+        ], 200)]);
+        $media = Media::factory()->create(['external_id' => '101', 'api_source' => 'tmdb', 'type' => 'movie']);
+        $author = User::factory()->create();
+        $other = User::factory()->create();
+        $first = $author->reviews()->create(['media_id' => $media->id, 'rating' => 5]);
+        User::factory()->create()->reviews()->create(['media_id' => $media->id, 'rating' => 4]);
+        $first->likes()->attach($other->id, ['created_at' => now()]);
+        $reviewLikeQueries = 0;
+        DB::listen(function (QueryExecuted $query) use (&$reviewLikeQueries): void {
+            if (str_contains($query->sql, 'review_likes')) {
+                $reviewLikeQueries++;
+            }
+        });
+
+        $this->get('/media/movie/101')->assertOk()->assertSee('Film avec avis');
+
+        $this->assertLessThanOrEqual(2, $reviewLikeQueries);
     }
 }
